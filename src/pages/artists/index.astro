@@ -1,0 +1,128 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+
+let artists = await getCollection("artists");
+---
+
+<Layout title="Artistes">
+  <div class="artists-page">
+    <h1 class="page-title">Nos Artistes</h1>
+    <input type="text" v-model="search" placeholder="Rechercher un artiste..." />
+    <div class="artists-grid">
+      {
+        artists.map((artist) => (
+          <a href={`/artists/${artist.slug}`} class="card-link" transition:name={`artist-${artist.slug}-card`} transition:animate="fade">
+          <div
+            class="artist-card"
+            style={`border-color: ${artist.data.color};`}
+          >
+            <div class="artist-card-header" transition:name={`artist-${artist.slug}-header`} transition:animate="fade" style={`border-color: ${artist.data.color};`}>
+              {artist.data.image && (
+                <img
+                  transition:name={`artist-${artist.slug}-img`}
+                  transition:animate="fade"
+                  width="100"
+                  src={artist.data.image}
+                  alt={artist.data.title}
+                />
+              )}
+              <div class="artist-card-info" transition:name={`artist-${artist.slug}-info`} transition:animate="fade">
+                <h2 transition:name={`artist-${artist.slug}-title`} transition:animate="fade">{artist.data.title}</h2>
+                {artist.data.description && (
+                  <p transition:name={`artist-${artist.slug}-desc`}>
+                    {artist.data.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Layout>
+
+<style>
+  
+  .hidden {
+    display: none;
+  }
+
+
+  .visible {
+    display: block;
+  }
+
+  .artists-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .page-title {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-size: 2.5rem;
+    color: #333;
+  }
+
+  .artists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+  }
+
+  .card-link {
+    text-decoration: none;
+  }
+
+  .artist-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    justify-content: space-around;
+    overflow: hidden;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .artist-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .artist-card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+
+    img {
+      z-index: 100;
+    }
+  }
+
+  .artist-card-info h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    color: #333;
+  }
+
+  .artist-card-info p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+</style>
+
+
+

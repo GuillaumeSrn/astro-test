@@ -1,0 +1,85 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import LikeButtonCustom from "../../components/LikeButtonCustom.svelte";
+
+// OBLIGATOIRE pour les routes dynamiques
+export async function getStaticPaths() {
+  const artists = await getCollection('artists');
+  return artists.map((artist) => ({
+    params: { slug: artist.slug },
+    props: { artist },
+  }));
+}
+
+const { artist } = Astro.props;
+const { Content } = await artist.render();
+---
+
+<Layout title={artist.data.title}>
+  <div class="artist-detail" transition:name={`artist-${artist.slug}-card`} transition:animate="fade">
+    <div class="artist-header" transition:name={`artist-${artist.slug}-header`} transition:animate="fade" style={`border-color: ${artist.data.color};`}>
+      {artist.data.image && (
+        <img
+          transition:name={`artist-${artist.slug}-img`}
+          transition:animate="fade"
+          width="300"
+          src={artist.data.image}
+          alt={artist.data.title}
+        />  
+      )}
+      <div class="artist-info">
+        <h1 transition:name={`artist-${artist.slug}-title`}>
+          {artist.data.title}
+        </h1>
+        {artist.data.description && (
+          <p transition:name={`artist-${artist.slug}-desc`}>
+            {artist.data.description}
+          </p>
+        )}
+      </div>
+      <!-- Island Svelte -->
+      <LikeButtonCustom client:visible color={artist.data.color} />
+    </div>
+    <div class="artist-content">
+      <Content />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .artist-detail {
+    max-width: 800px;
+    margin: 5rem auto;
+    padding: 2rem;
+  }
+
+  .artist-header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: white;
+    border: 1px solid #ddd;
+
+    img {
+      z-index: 100;
+    }
+  }
+
+  .artist-info h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+  }
+
+  .artist-info p {
+    margin: 0;
+    color: #666;
+  }
+
+  .artist-content {
+    line-height: 1.6;
+  }
+</style>
